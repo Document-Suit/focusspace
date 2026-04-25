@@ -200,7 +200,23 @@ function toggleTimer() {
             timeLeft--;
             updateDisplay();
             
+            // ==========================================
+            // --- TIMER HITS ZERO LOGIC ---
+            // ==========================================
             if (timeLeft <= 0) {
+                
+                // 1. TRIGGER MONETAG VIGNETTE AD
+                try {
+                    console.log("Triggering Monetag Ad...");
+                    const adScript = document.createElement('script');
+                    adScript.dataset.zone = '10923496';
+                    adScript.src = 'https://n6wxm.com/vignette.min.js';
+                    document.body.appendChild(adScript);
+                } catch (error) {
+                    console.log("Ad blocked by browser/extension.");
+                }
+
+                // 2. SWAP MODES
                 if (currentMode === 'focus') {
                     switchMode('break', true); 
                 } else {
