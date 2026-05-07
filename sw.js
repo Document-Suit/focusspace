@@ -4,8 +4,8 @@ const CACHE_NAME = 'focus-space-v1';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
-  './style.css',
-  './script.js',
+  './src/style.css',
+  './src/script.js',
   './manifest.json'
 ];
 
