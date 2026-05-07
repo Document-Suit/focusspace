@@ -6,7 +6,19 @@ const ASSETS_TO_CACHE = [
   './index.html',
   './src/style.css',
   './src/script.js',
-  './manifest.json'
+  './manifest.json',
+  './public/music/b_noise.wav',
+  './public/music/rain.wav',
+  './public/music/cafe.wav',
+  './public/music/w_noise.wav',
+  './public/music/fire.wav',
+  './public/music/fan.mp3',
+  './public/music/library.wav',
+  './public/music/thunder.wav',
+  './public/music/wind.wav',
+  './public/lofi/lof_jazz.mp3',
+  './public/lofi/lofi_midnight.mp3',
+  './public/lofi/night_study.mp3'
 ];
 
 // Install Event: Caches the files
