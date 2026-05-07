@@ -44,7 +44,7 @@ let isRunning = false;
 let currentMode = 'focus';
 let isLofiPlaying = false; 
 
-// Theme Array & State (Restored all 4 states!)
+// Theme Array & State (All 4 states!)
 const themes = [
     'default',          // 0: Your standard blue background
     '/gifs/theme1.gif', // 1: First animated theme
@@ -343,7 +343,51 @@ btnLofiToggle.addEventListener('click', () => {
     }
 });
 
-// Boot Up
+// ==========================================
+// --- MOBILE SWIPE ENGINE ---
+// ==========================================
+
+let touchStartX = 0;
+let touchEndX = 0;
+
+function handleSwipeGesture() {
+    // How far they have to swipe to trigger it (in pixels)
+    const SWIPE_THRESHOLD = 50; 
+    
+    // Calculate the distance swiped
+    const swipeDistance = touchEndX - touchStartX;
+
+    // Swiped Left (Finger moved left, meaning they want the NEXT item)
+    if (swipeDistance < -SWIPE_THRESHOLD) {
+        currentThemeIndex = (currentThemeIndex + 1) % themes.length;
+        updateTheme();
+    }
+    
+    // Swiped Right (Finger moved right, meaning they want the PREV item)
+    if (swipeDistance > SWIPE_THRESHOLD) {
+        currentThemeIndex = (currentThemeIndex - 1 + themes.length) % themes.length;
+        updateTheme();
+    }
+}
+
+// Listen for the finger touching the screen
+document.addEventListener('touchstart', e => {
+    touchStartX = e.changedTouches[0].screenX;
+}, { passive: true }); // Passive flag makes browser scrolling significantly smoother
+
+// Listen for the finger lifting off the screen
+document.addEventListener('touchend', e => {
+    touchEndX = e.changedTouches[0].screenX;
+    // Don't trigger swipe if they are interacting with sliders or buttons
+    if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'BUTTON' && e.target.tagName !== 'SELECT') {
+        handleSwipeGesture();
+    }
+}, { passive: true });
+
+// ==========================================
+// --- BOOT UP SEQUENCE ---
+// ==========================================
+
 loadSettings(); 
 updateDisplay();
 updateTheme(); // Force the blue theme to render instantly on boot

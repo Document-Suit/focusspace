@@ -34,11 +34,11 @@
     
     <img id="bg-theme" class="fixed top-0 left-0 w-full h-full object-cover -z-10 opacity-50 pointer-events-none hidden" alt="">
 
-    <button id="btn-prev-theme" aria-label="Previous Theme" class="fixed left-4 top-1/2 transform -translate-y-1/2 p-3 bg-black/30 hover:bg-black/60 rounded-full text-white backdrop-blur-sm transition-all z-50">
+    <button id="btn-prev-theme" aria-label="Previous Theme" class="hidden md:block fixed left-4 top-1/2 transform -translate-y-1/2 p-3 bg-black/30 hover:bg-black/60 rounded-full text-white backdrop-blur-sm transition-all z-50">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
     </button>
 
-    <button id="btn-next-theme" aria-label="Next Theme" class="fixed right-4 top-1/2 transform -translate-y-1/2 p-3 bg-black/30 hover:bg-black/60 rounded-full text-white backdrop-blur-sm transition-all z-50">
+    <button id="btn-next-theme" aria-label="Next Theme" class="hidden md:block fixed right-4 top-1/2 transform -translate-y-1/2 p-3 bg-black/30 hover:bg-black/60 rounded-full text-white backdrop-blur-sm transition-all z-50">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
     </button>
     
@@ -75,7 +75,7 @@
           
           <div class="mb-4 md:mb-5 group">
             <div class="flex justify-between items-center text-sm text-gray-400 mb-2 font-medium">
-              <select id="select-ch1" aria-label="Select ambient sound channel 1" class="bg-gray-700/50 text-gray-200 text-xs rounded border border-gray-600 focus:border-blue-500 outline-none px-2 py-1 cursor-pointer">
+              <select id="select-ch1" aria-label="Select ambient sound channel 1" class="bg-gray-700/50 text-gray-200 text-xs rounded border border-gray-600 focus:border-blue-500 outline-none px-2 py-2 cursor-pointer">
                 <option value="/music/rain.wav" selected>Rain on Window</option>
                 <option value="/music/thunder.wav">Thunderstorm</option>
                 <option value="/music/wind.wav">Howling Wind</option>
@@ -87,7 +87,7 @@
 
           <div class="mb-4 md:mb-5 group">
             <div class="flex justify-between items-center text-sm text-gray-400 mb-2 font-medium">
-              <select id="select-ch2" aria-label="Select ambient sound channel 2" class="bg-gray-700/50 text-gray-200 text-xs rounded border border-gray-600 focus:border-blue-500 outline-none px-2 py-1 cursor-pointer">
+              <select id="select-ch2" aria-label="Select ambient sound channel 2" class="bg-gray-700/50 text-gray-200 text-xs rounded border border-gray-600 focus:border-blue-500 outline-none px-2 py-2 cursor-pointer">
                 <option value="/music/cafe.wav" selected>Busy Cafe</option>
                 <option value="/music/library.wav">Quiet Library</option>
                 <option value="/music/fire.wav">Crackling Fire</option>
@@ -99,7 +99,7 @@
           
           <div class="group">
             <div class="flex justify-between items-center text-sm text-gray-400 mb-2 font-medium">
-              <select id="select-ch3" aria-label="Select ambient sound channel 3" class="bg-gray-700/50 text-gray-200 text-xs rounded border border-gray-600 focus:border-blue-500 outline-none px-2 py-1 cursor-pointer">
+              <select id="select-ch3" aria-label="Select ambient sound channel 3" class="bg-gray-700/50 text-gray-200 text-xs rounded border border-gray-600 focus:border-blue-500 outline-none px-2 py-2 cursor-pointer">
                 <option value="/music/b_noise.wav" selected>Brown Noise</option>
                 <option value="/music/w_noise.wav">White Noise</option>
                 <option value="/music/fan.mp3">Box Fan</option>
