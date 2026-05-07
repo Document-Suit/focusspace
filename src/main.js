@@ -156,54 +156,83 @@ function pauseAllAudio() {
 // --- TIMER & AUTO-LOOP LOGIC ---
 // ==========================================
 
+let endTime = 0; // NEW: Tracks the exact millisecond the timer should ring
+
 function updateDisplay() {
-    const minutes = Math.floor(timeLeft / 60);
-    const seconds = timeLeft % 60;
-    timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    // Math.max prevents the UI from showing negative numbers if the tab was asleep
+    const displayTime = Math.max(0, timeLeft); 
+    const minutes = Math.floor(displayTime / 60);
+    const seconds = displayTime % 60;
+    
+    const formatted = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    timerDisplay.textContent = formatted;
+    
+    // Bonus: Show the countdown in the browser tab title
+    document.title = `${formatted} - Focus Space`;
 }
 
 function switchMode(mode, isAutoLoop = false) {
     currentMode = mode;
     
+    // Set base time
+    timeLeft = mode === 'focus' ? 25 * 60 : 5 * 60;
+    
+    if (mode === 'focus') {
+        modeFocus.className = "px-6 py-2 rounded-full bg-blue-600 text-white font-medium text-sm transition-colors";
+        modeBreak.className = "px-6 py-2 rounded-full text-gray-400 hover:text-white font-medium text-sm transition-colors";
+    } else {
+        modeBreak.className = "px-6 py-2 rounded-full bg-green-600 text-white font-medium text-sm transition-colors";
+        modeFocus.className = "px-6 py-2 rounded-full text-gray-400 hover:text-white font-medium text-sm transition-colors";
+    }
+
     if (!isAutoLoop) {
         clearInterval(timerId);
         isRunning = false;
         pauseAllAudio();
-    }
-    
-    if (mode === 'focus') {
-        timeLeft = 25 * 60;
-        modeFocus.className = "px-6 py-2 rounded-full bg-blue-600 text-white font-medium text-sm transition-colors";
-        modeBreak.className = "px-6 py-2 rounded-full text-gray-400 hover:text-white font-medium text-sm transition-colors";
+        btnToggle.textContent = `Start ${mode === 'focus' ? 'Focus' : 'Break'}`;
     } else {
-        timeLeft = 5 * 60;
-        modeBreak.className = "px-6 py-2 rounded-full bg-green-600 text-white font-medium text-sm transition-colors";
-        modeFocus.className = "px-6 py-2 rounded-full text-gray-400 hover:text-white font-medium text-sm transition-colors";
+        // IF AUTO-LOOPING: Instantly calculate the new target end time
+        endTime = Date.now() + (timeLeft * 1000);
     }
     
-    btnToggle.textContent = isRunning ? 'Pause' : `Start ${mode === 'focus' ? 'Focus' : 'Break'}`;
     updateDisplay();
 }
 
 function toggleTimer() {
     if (isRunning) {
+        // --- PAUSE LOGIC ---
         clearInterval(timerId);
         isRunning = false;
         btnToggle.textContent = `Start ${currentMode === 'focus' ? 'Focus' : 'Break'}`;
         pauseAllAudio(); 
+        
+        // Calculate exactly how many seconds are left right now and save it for Resume
+        const remainingMs = endTime - Date.now();
+        timeLeft = Math.ceil(remainingMs / 1000);
+        updateDisplay();
+        
     } else {
+        // --- START & RESUME LOGIC ---
         playAllAudio(); 
         isRunning = true;
         btnToggle.textContent = 'Pause';
         
+        // Calculate target end time: Right Now + Saved TimeLeft
+        endTime = Date.now() + (timeLeft * 1000);
+        
+        // Run interval faster (250ms) to make the UI feel instantly responsive
         timerId = setInterval(() => {
-            timeLeft--;
+            // 1. Calculate real-world time difference
+            const remainingMs = endTime - Date.now();
+            
+            // 2. Update the state variable so updateDisplay() works correctly
+            timeLeft = Math.ceil(remainingMs / 1000);
             updateDisplay();
             
             // ==========================================
             // --- TIMER HITS ZERO LOGIC ---
             // ==========================================
-            if (timeLeft <= 0) {
+            if (remainingMs <= 0) {
                 
                 // 1. TRIGGER MONETAG VIGNETTE AD
                 try {
@@ -216,17 +245,18 @@ function toggleTimer() {
                     console.log("Ad blocked by browser/extension.");
                 }
 
-                // 2. SWAP MODES
+                // 2. SWAP MODES (Triggers the isAutoLoop flag)
                 if (currentMode === 'focus') {
                     switchMode('break', true); 
                 } else {
                     switchMode('focus', true); 
                 }
             }
-        }, 1000);
+        }, 250); 
     }
 }
 
+// Event Listeners remain the same
 btnToggle.addEventListener('click', toggleTimer);
 modeFocus.addEventListener('click', () => switchMode('focus'));
 modeBreak.addEventListener('click', () => switchMode('break'));
