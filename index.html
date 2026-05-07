@@ -21,11 +21,26 @@
     <meta property="twitter:title" content="Focus Space | Lofi Pomodoro Mixer" />
     <meta property="twitter:description" content="A beautifully designed, privacy-first Pomodoro timer and ambient Lo-Fi mixer. Boost your focus with zero cloud tracking." />
     <meta property="twitter:image" content="https://focusspace.me/preview.png" />
+    
     <link rel="icon" type="image/x-icon" href="/favicon.png" />
-    <link rel="manifest" href="manifest.json">
+    <link rel="manifest" href="/manifest.json">
+
+    <link rel="prefetch" as="image" href="/gifs/theme1.gif" />
+    <link rel="prefetch" as="image" href="/gifs/theme2.gif" />
+    <link rel="prefetch" as="image" href="/gifs/theme3.gif" />
   </head>
   
   <body class="bg-gray-900 text-gray-100 flex flex-col items-center justify-between min-h-screen">
+    
+    <img id="bg-theme" class="fixed top-0 left-0 w-full h-full object-cover -z-10 opacity-50 pointer-events-none hidden" alt="">
+
+    <button id="btn-prev-theme" aria-label="Previous Theme" class="fixed left-4 top-1/2 transform -translate-y-1/2 p-3 bg-black/30 hover:bg-black/60 rounded-full text-white backdrop-blur-sm transition-all z-50">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+    </button>
+
+    <button id="btn-next-theme" aria-label="Next Theme" class="fixed right-4 top-1/2 transform -translate-y-1/2 p-3 bg-black/30 hover:bg-black/60 rounded-full text-white backdrop-blur-sm transition-all z-50">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+    </button>
     
     <h1 class="sr-only">Focus Space - Free Privacy-Focused Pomodoro Timer and Lo-Fi Ambient Mixer</h1>
     
@@ -36,7 +51,7 @@
       </div>
 
       <div class="flex flex-col items-center mb-8 md:mb-12">
-        <div class="flex space-x-2 bg-gray-800 p-1 rounded-full mb-6 md:mb-8">
+        <div class="flex space-x-2 bg-gray-800 p-1 rounded-full mb-6 md:mb-8 shadow-lg">
           <button id="mode-focus" aria-label="Switch to 25 minute focus timer" class="px-6 py-2 rounded-full bg-blue-600 text-white font-medium text-sm transition-colors">Focus</button>
           <button id="mode-break" aria-label="Switch to 5 minute break timer" class="px-6 py-2 rounded-full text-gray-400 hover:text-white font-medium text-sm transition-colors">Break</button>
         </div>
@@ -45,12 +60,12 @@
           25:00
         </div>
 
-        <button id="btn-toggle" aria-label="Start Pomodoro Timer" class="px-8 py-3 md:px-10 md:py-4 bg-blue-600 hover:bg-blue-500 text-white rounded-full font-bold text-lg md:text-xl shadow-lg transition-all">Start Focus</button>
+        <button id="btn-toggle" aria-label="Start Pomodoro Timer" class="px-8 py-3 md:px-10 md:py-4 bg-blue-600 hover:bg-blue-500 text-white rounded-full font-bold text-lg md:text-xl shadow-[0_0_15px_rgba(37,99,235,0.5)] transition-all">Start Focus</button>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 w-full max-w-4xl">
         
-        <div class="w-full bg-gray-800/50 backdrop-blur-md border border-gray-700 rounded-3xl p-5 md:p-6 shadow-2xl">
+        <div class="w-full bg-gray-800/60 backdrop-blur-md border border-gray-700/50 rounded-3xl p-5 md:p-6 shadow-2xl">
           <div class="flex items-center justify-between mb-5 md:mb-6">
             <h2 class="text-lg font-semibold text-gray-200">Ambient Mixer</h2>
             <button id="btn-mute" aria-label="Mute all ambient sounds" class="text-gray-400 hover:text-white transition-colors">
@@ -95,10 +110,10 @@
           </div>
         </div>
 
-        <div class="w-full bg-gray-800/50 backdrop-blur-md border border-gray-700 rounded-3xl p-5 md:p-6 shadow-2xl flex flex-col">
+        <div class="w-full bg-gray-800/60 backdrop-blur-md border border-gray-700/50 rounded-3xl p-5 md:p-6 shadow-2xl flex flex-col">
           <div class="flex items-center justify-between mb-5 md:mb-6">
             <h2 class="text-lg font-semibold text-gray-200">Lo-Fi Radio</h2>
-            <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"></path></svg>
+            <svg class="w-5 h-5 text-blue-400 drop-shadow-[0_0_8px_rgba(96,165,250,0.5)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"></path></svg>
           </div>
 
           <div class="flex-grow flex flex-col justify-center">
@@ -112,7 +127,7 @@
             </select>
 
             <div class="flex items-center space-x-4">
-              <button id="btn-lofi-toggle" aria-label="Play or pause Lo-Fi study radio" class="p-3 bg-blue-600 text-white rounded-full hover:bg-blue-500 transition-colors shadow-lg">
+              <button id="btn-lofi-toggle" aria-label="Play or pause Lo-Fi study radio" class="p-3 bg-blue-600 text-white rounded-full hover:bg-blue-500 transition-colors shadow-[0_0_10px_rgba(37,99,235,0.4)]">
                 <svg id="icon-lofi-play" class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"></path></svg>
               </button>
               
@@ -129,25 +144,30 @@
       </div>
     </div> 
     
-    <footer class="mt-8 mb-6 text-center text-sm text-gray-500 max-w-2xl mx-auto px-4 flex flex-wrap justify-center items-center gap-4">
-      <a href="/about.html" class="hover:text-blue-400 transition font-medium">About</a>
+    <footer class="mt-8 mb-6 text-center text-sm text-gray-500 max-w-2xl mx-auto px-4 flex flex-wrap justify-center items-center gap-4 z-10 relative">
+      <a href="/about.html" class="hover:text-blue-400 transition font-medium drop-shadow-sm">About</a>
       <span class="text-gray-700 hidden sm:inline">•</span>
-      <a href="/blog/adhd-pomodoro-guide.html" class="hover:text-blue-400 transition font-medium">ADHD Guide</a>
+      <a href="/blog/adhd-pomodoro-guide.html" class="hover:text-blue-400 transition font-medium drop-shadow-sm">ADHD Guide</a>
       <span class="text-gray-700 hidden sm:inline">•</span>
-      <a href="/blog/offline-study-timer.html" class="hover:text-blue-400 transition font-medium">Offline Timers</a>
+      <a href="/blog/offline-study-timer.html" class="hover:text-blue-400 transition font-medium drop-shadow-sm">Offline Timers</a>
       <span class="text-gray-700 hidden sm:inline">•</span>
-      <a href="/privacy.html" class="hover:text-blue-400 transition font-medium">Privacy</a>
-    
+      <a href="/privacy.html" class="hover:text-blue-400 transition font-medium drop-shadow-sm">Privacy</a>
     </footer>
+
     <script>
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-          navigator.serviceWorker.register('/sw.js')
-          .then(reg => console.log('Service Worker registered for offline use.', reg))
-          .catch(err => console.error('Service Worker registration failed:', err));
+          if (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+            navigator.serviceWorker.register('/sw.js')
+            .then(reg => console.log('Service Worker registered for offline use.', reg))
+            .catch(err => console.error('Service Worker registration failed:', err));
+          } else {
+            console.log('Local development detected: Service Worker disabled to protect Vite WebSockets.');
+          }
         });
       }
     </script>
+    
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

@@ -15,6 +15,11 @@ const iconLofiPlay = document.getElementById('icon-lofi-play');
 const sliderLofi = document.getElementById('slider-lofi');
 const valLofi = document.getElementById('val-lofi');
 
+// Theme DOM Elements
+const bgTheme = document.getElementById('bg-theme');
+const btnPrevTheme = document.getElementById('btn-prev-theme');
+const btnNextTheme = document.getElementById('btn-next-theme');
+
 const channels = ['ch1', 'ch2', 'ch3'];
 const audioControls = {};
 channels.forEach(ch => {
@@ -39,12 +44,22 @@ let isRunning = false;
 let currentMode = 'focus';
 let isLofiPlaying = false; 
 
+// Theme Array & State (Restored all 4 states!)
+const themes = [
+    'default',          // 0: Your standard blue background
+    '/gifs/theme1.gif', // 1: First animated theme
+    '/gifs/theme2.gif', // 2: Second animated theme
+    '/gifs/theme3.gif'  // 3: Third animated theme
+];
+// ALWAYS starts at 0 (default) on page load
+let currentThemeIndex = 0;
+
 // Initialize Lo-Fi Audio and set default source immediately
 const lofiAudio = new Audio();
 lofiAudio.loop = true;
 lofiAudio.src = selectLofi.value; 
 
-// Load settings from cache
+// Load settings from cache (Theme is kept OUT of here so it starts fresh every time)
 function loadSettings() {
     const saved = localStorage.getItem('focusSpaceSettings');
     if (saved) {
@@ -62,7 +77,7 @@ function loadSettings() {
             sliderLofi.value = settings.lofi.vol;
             valLofi.textContent = `${settings.lofi.vol}%`;
             selectLofi.value = settings.lofi.src;
-            lofiAudio.src = settings.lofi.src; // Load cached track without resetting time
+            lofiAudio.src = settings.lofi.src; 
             isLofiPlaying = settings.lofi.playing;
         }
     }
@@ -78,6 +93,34 @@ function saveSettings() {
     };
     localStorage.setItem('focusSpaceSettings', JSON.stringify(settings));
 }
+
+// ==========================================
+// --- THEME ENGINE ---
+// ==========================================
+
+function updateTheme() {
+    if (themes[currentThemeIndex] === 'default') {
+        // Instantly hide the image layer completely, revealing the blue body background
+        bgTheme.classList.add('hidden');
+        bgTheme.removeAttribute('src'); 
+    } else {
+        // Load the GIF and reveal the layer
+        bgTheme.classList.remove('hidden');
+        bgTheme.src = themes[currentThemeIndex];
+    }
+}
+
+// Theme Nav Listeners (Cycles through the array infinitely)
+btnNextTheme.addEventListener('click', () => {
+    currentThemeIndex = (currentThemeIndex + 1) % themes.length;
+    updateTheme();
+});
+
+btnPrevTheme.addEventListener('click', () => {
+    // Adding themes.length prevents math errors when going backwards past 0
+    currentThemeIndex = (currentThemeIndex - 1 + themes.length) % themes.length;
+    updateTheme();
+});
 
 // ==========================================
 // --- AUDIO SYNC ENGINES ---
@@ -136,11 +179,9 @@ async function loadTrackIntoChannel(channel, url) {
 }
 
 async function playAllAudio() {
-    // 1. Start/Resume Ambient Web Audio
     if (!audioCtx) await initAudio();
     if (audioCtx.state === 'suspended') await audioCtx.resume();
     
-    // 2. Start Lo-Fi (We NO LONGER re-assign lofiAudio.src here!)
     lofiAudio.volume = sliderLofi.value / 100;
     if (isLofiPlaying) {
         lofiAudio.play().catch(e => console.error("Auto-play blocked:", e));
@@ -149,32 +190,28 @@ async function playAllAudio() {
 
 function pauseAllAudio() {
     if (audioCtx && audioCtx.state === 'running') audioCtx.suspend();
-    lofiAudio.pause(); // Standard pause, leaves currentTime exactly where it is
+    lofiAudio.pause(); 
 }
 
 // ==========================================
 // --- TIMER & AUTO-LOOP LOGIC ---
 // ==========================================
 
-let endTime = 0; // NEW: Tracks the exact millisecond the timer should ring
+let endTime = 0; 
 
 function updateDisplay() {
-    // Math.max prevents the UI from showing negative numbers if the tab was asleep
     const displayTime = Math.max(0, timeLeft); 
     const minutes = Math.floor(displayTime / 60);
     const seconds = displayTime % 60;
     
     const formatted = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
     timerDisplay.textContent = formatted;
-    
-    // Bonus: Show the countdown in the browser tab title
     document.title = `${formatted} - Focus Space`;
 }
 
 function switchMode(mode, isAutoLoop = false) {
     currentMode = mode;
     
-    // Set base time
     timeLeft = mode === 'focus' ? 25 * 60 : 5 * 60;
     
     if (mode === 'focus') {
@@ -191,7 +228,6 @@ function switchMode(mode, isAutoLoop = false) {
         pauseAllAudio();
         btnToggle.textContent = `Start ${mode === 'focus' ? 'Focus' : 'Break'}`;
     } else {
-        // IF AUTO-LOOPING: Instantly calculate the new target end time
         endTime = Date.now() + (timeLeft * 1000);
     }
     
@@ -200,41 +236,28 @@ function switchMode(mode, isAutoLoop = false) {
 
 function toggleTimer() {
     if (isRunning) {
-        // --- PAUSE LOGIC ---
         clearInterval(timerId);
         isRunning = false;
         btnToggle.textContent = `Start ${currentMode === 'focus' ? 'Focus' : 'Break'}`;
         pauseAllAudio(); 
         
-        // Calculate exactly how many seconds are left right now and save it for Resume
         const remainingMs = endTime - Date.now();
         timeLeft = Math.ceil(remainingMs / 1000);
         updateDisplay();
         
     } else {
-        // --- START & RESUME LOGIC ---
         playAllAudio(); 
         isRunning = true;
         btnToggle.textContent = 'Pause';
         
-        // Calculate target end time: Right Now + Saved TimeLeft
         endTime = Date.now() + (timeLeft * 1000);
         
-        // Run interval faster (250ms) to make the UI feel instantly responsive
         timerId = setInterval(() => {
-            // 1. Calculate real-world time difference
             const remainingMs = endTime - Date.now();
-            
-            // 2. Update the state variable so updateDisplay() works correctly
             timeLeft = Math.ceil(remainingMs / 1000);
             updateDisplay();
             
-            // ==========================================
-            // --- TIMER HITS ZERO LOGIC ---
-            // ==========================================
             if (remainingMs <= 0) {
-                
-                // 1. TRIGGER MONETAG VIGNETTE AD
                 try {
                     console.log("Triggering Monetag Ad...");
                     const adScript = document.createElement('script');
@@ -245,7 +268,6 @@ function toggleTimer() {
                     console.log("Ad blocked by browser/extension.");
                 }
 
-                // 2. SWAP MODES (Triggers the isAutoLoop flag)
                 if (currentMode === 'focus') {
                     switchMode('break', true); 
                 } else {
@@ -256,14 +278,13 @@ function toggleTimer() {
     }
 }
 
-// Event Listeners remain the same
-btnToggle.addEventListener('click', toggleTimer);
-modeFocus.addEventListener('click', () => switchMode('focus'));
-modeBreak.addEventListener('click', () => switchMode('break'));
-
 // ==========================================
 // --- EVENT LISTENERS & UI CACHING ---
 // ==========================================
+
+btnToggle.addEventListener('click', toggleTimer);
+modeFocus.addEventListener('click', () => switchMode('focus'));
+modeBreak.addEventListener('click', () => switchMode('break'));
 
 channels.forEach(ch => {
     audioControls[ch].slider.addEventListener('input', async (e) => {
@@ -303,7 +324,6 @@ sliderLofi.addEventListener('input', (e) => {
     saveSettings();
 });
 
-// Update the source ONLY when the user physically changes the dropdown
 selectLofi.addEventListener('change', (e) => {
     lofiAudio.src = e.target.value;
     if (isLofiPlaying && isRunning) lofiAudio.play();
@@ -326,3 +346,4 @@ btnLofiToggle.addEventListener('click', () => {
 // Boot Up
 loadSettings(); 
 updateDisplay();
+updateTheme(); // Force the blue theme to render instantly on boot
